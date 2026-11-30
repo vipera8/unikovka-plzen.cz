@@ -192,11 +192,13 @@ function reportLeadConversion(type){
 }
 function stationHintCount(st){ if(variantForState()==='short' && Number(st?.id)===13) return 3; return Number(st?.hintCount ?? st?.hints?.length ?? 0); }
 function hintText(s,id,num){ return variantHintOverride(id,num,variantForState(s)) || s?.hintTexts?.[id]?.[num] || ''; }
-function solutionText(s,id){ return s?.solutionTexts?.[id] || ''; }
+function solutionText(s,id){ return variantSolutionOverride(id,variantForState(s)) || s?.solutionTexts?.[id] || ''; }
 const SHORT_FINAL_USE_DIRECTION_LOCK = false;
 const SHORT_FINAL_DIRECTION_LOCK_HINT_1 = 'Vezměte všech 6 kartiček, které jste získali na jednotlivých zastávkách. Na jedné straně mají APP-kód a na druhé směrovou šipku. Směry zadejte do směrového zámku v pořadí, v jakém jste zastávky navštívili.';
 const SHORT_FINAL_DIRECTION_LOCK_HELP = 'Než začnete zadávat směry, zámek vynulujte: dvakrát pevně stiskněte třmen zámku dolů do těla zámku a pusťte.\n\nPotom postupně zadejte směry. Každý směr posuňte až nadoraz a nechte tlačítko vrátit zpět doprostřed, teprve pak zadejte další směr.\n\nKdyž se spletete, nic se neděje. Zámek znovu dvakrát stiskněte dolů, tím ho vynulujete, a začněte celou sekvenci od začátku.\n\nPo zadání správné sekvence zatáhněte za třmen a zámek se otevře.';
-const WATER_TOWER_HINT_3 = 'Slovo, které jste měli najít v Grollově dopise, je „zkratka“.\n\nNa dešifrovacím kolečku nastavte na vnějším kolečku písmeno H jako had. Na vnitřním kolečku nastavte písmeno A, u kterého vidíte číslo 7.\n\nKaždé písmeno slova „ZKRATKA“ najděte na vnitřním kolečku a na stejném místě přečtěte písmeno z vnějšího kolečka.\n\nPoté na přeložené slovo použijte schéma ve víčku hodinek.';
+const WATER_TOWER_HINT_2 = 'Z pamětní desky použijte čísla 10 a 12. V Grollově dopise tedy najděte 10. řádek a jeho 12. slovo.\n\nOslovení počítejte jako první řádek.\n\nNalezené slovo převeďte pomocí dešifrovacího kolečka. Čísla potřebná k jeho nastavení najdete uvnitř víčka hodinek.';
+const WATER_TOWER_HINT_3 = 'Slovo, které jste měli najít v Grollově dopise, je „JOSEF“ — tedy písmena J, O, S, E, F.\n\nUvnitř víčka hodinek najdete pět čísel: 8, 10, 15, 22 a 12. Každé číslo patří k jednomu písmenu slova JOSEF ve stejném pořadí.\n\nZačněte písmenem J a číslem 8. Otočte vnitřním kolečkem tak, aby bylo písmeno A u čísla 8. Potom najděte J na vnitřním kolečku a na stejném místě přečtěte písmeno z vnějšího kolečka: R.\n\nPřed převodem každého dalšího písmene nastavte kolečko znovu: pro O na 10, pro S na 15, pro E na 22 a pro F na 12. Původní písmeno vždy najděte na vnitřním kolečku a výsledné písmeno přečtěte na vnějším kolečku.';
+const WATER_TOWER_SOLUTION = 'Každé písmeno slova JOSEF převeďte pomocí příslušného čísla z víčka hodinek:\n\nJ + 8 → R\nO + 10 → Y\nS + 15 → H\nE + 22 → A\nF + 12 → R\n\nKód k zámku je: RYHAR';
 function stationIntroForVariant(st, variant=variantForState()){
  if(variant==='short' && Number(st?.id)===13){
   return 'Servus! Tak jste to dokázali. Stojíte před Jubilejní bránou – vítězným obloukem, který tu Plzeňáci postavili v roce 1892 k padesátému výročí mého prvního ležáku. Podívejte se na ni, je to brána do úplně jiného světa. Za těmi zdmi se pivo už skoro dvě stě let vaří, kvasí a zraje.\n\nTady končí vaše putování městem, už žádné další chození, žádné další zastávky, ale ta nejdůležitější práce vás teprve čeká. Teď už nepůjde o hledání. Teď musíte správně použít všechno, co jste po cestě získali.\n\nNejprve si vezměte všech 6 kartiček z jednotlivých zastávek a otevřete to, co zůstalo zavřené. Teprve potom využijte nasbírané lahvičky. Nezapomeňte se rozhlédnout kolem, abyste pochopili zbytek.';
@@ -204,6 +206,7 @@ function stationIntroForVariant(st, variant=variantForState()){
  return st?.intro || '';
 }
 function variantHintOverride(id, num, variant=variantForState()){
+ if(Number(id)===9 && Number(num)===2) return WATER_TOWER_HINT_2;
  if(Number(id)===9 && Number(num)===3) return WATER_TOWER_HINT_3;
  if(variant!=='short' || Number(id)!==13) return null;
  if(Number(num)===1) return SHORT_FINAL_USE_DIRECTION_LOCK ? SHORT_FINAL_DIRECTION_LOCK_HINT_1 : 'Vezměte všech 6 kartiček, které jste získali na jednotlivých zastávkách. Na jedné straně mají APP-kód a na druhé směrovou šipku. Kód k zámku získáte tak, že spočítáte, kolikrát se každý směr opakuje. Čísla zapište v pořadí, v jakém se dané směry poprvé objevily během hry.';
@@ -211,10 +214,14 @@ function variantHintOverride(id, num, variant=variantForState()){
  if(Number(num)===3) return 'Na víčkách lahviček jsou římské číslice. Správné pořadí hledejte na bráně nad sebou - v římských číslicích. Lahvičky seřaďte podle prvního výskytu římských číslic v nápisu: MDCCCXLII. Tím získáte správné pořadí písmen a výsledné slovo pro cryptex.';
  return null;
 }
-function variantSolutionOverride(id, variant=variantForState()){ return null; }
+function variantSolutionOverride(id, variant=variantForState()){
+ if(Number(id)===9) return WATER_TOWER_SOLUTION;
+ return null;
+}
 function adminVariantHints(id, hints=[], variant=variantForState()){
  if(Number(id)===9){
   const updated=[...hints];
+  updated[1]=WATER_TOWER_HINT_2;
   updated[2]=WATER_TOWER_HINT_3;
   return updated;
  }
@@ -2004,13 +2011,14 @@ async function adminPreviewStation(id=null){
  };
  const cached=adminStationCache.get(id);
  if(cached?.hints){
-  updatePreview(renderAdminHints(st, adminVariantHints(id, cached.hints, variant), cached.solution, !Object.prototype.hasOwnProperty.call(cached, 'solution')));
+  const solutionOverride=variantSolutionOverride(id, variant);
+  updatePreview(renderAdminHints(st, adminVariantHints(id, cached.hints, variant), solutionOverride || cached.solution, !solutionOverride && !Object.prototype.hasOwnProperty.call(cached, 'solution')));
  }else{
   updatePreview('<div class="admin-card"><p>Načítám nápovědy...</p></div>');
  }
  try{
   const stationData=await fetchAdminStationData(id);
-  updatePreview(renderAdminHints(st, adminVariantHints(id, stationData.hints, variant), stationData.solution, false));
+  updatePreview(renderAdminHints(st, adminVariantHints(id, stationData.hints, variant), variantSolutionOverride(id, variant) || stationData.solution, false));
  }catch(e){
   console.error(e);
   updatePreview('<div class="admin-card"><p class="small muted">Nápovědy a řešení se nepodařilo načíst. Zkontrolujte připojení a zkuste otevřít náhled znovu.</p></div>');
