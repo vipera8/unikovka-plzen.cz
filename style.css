@@ -1746,6 +1746,10 @@
 .variant-prices>div{padding:12px;border-radius:16px;background:rgba(255,248,231,.56);border:1px solid rgba(96,52,17,.16)}
 .variant-prices span{display:block;margin-bottom:4px;color:#5b3515;font-weight:900}
 .web-form select{border:1px solid rgba(96,52,17,.3);border-radius:12px;padding:11px;background:#fff8e7;color:#2b1507;font:inherit}
+.voucher-order-fields{display:grid;gap:10px}
+.voucher-order-fields[hidden]{display:none!important}
+.voucher-copy-break{display:block}
+@media(max-width:900px){.voucher-copy-break{display:none}}
 @media(max-width:900px){
   .price-grid.game-variants,.variant-prices{grid-template-columns:1fr}
 }

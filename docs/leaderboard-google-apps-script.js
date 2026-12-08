@@ -22,7 +22,7 @@ const HEADERS = {
   leaderboard: ['id','team','total','totalTimeCz','hints','solutions','title','date','dateCz','variant','accessCode']
 };
 
-function onOpen(){ SpreadsheetApp.getUi().createMenu('Hrava Plzen').addItem('Pripravit tabulky','setupSheets').addItem('Nastavit rozbalovaci status a ceny','setupLeadDropdowns').addItem('Zpracovat zaplacene objednavky','processPaidLeadsManual').addItem('Obnovit prehled pristupovych kodu','refreshAccessCodeOverview').addItem('Obnovit citelne casy zebricku','refreshLeaderboardTimes').addItem('Vygenerovat voucherovy kod','generateVoucherManual').addItem('Nainstalovat automaticke e-maily','installLeadStatusTrigger').addItem('Vygenerovat 10 kodu - delsi varianta','generateTenLongCodes').addItem('Vygenerovat 10 kodu - kratka varianta','generateTenShortCodes').addToUi(); }
+function onOpen(){ SpreadsheetApp.getUi().createMenu('Hrava Plzen').addItem('Pripravit tabulky','setupSheets').addItem('Nastavit rozbalovaci status a ceny','setupLeadDropdowns').addItem('Zpracovat zaplacene objednavky','processPaidLeadsManual').addItem('Opravit voucher vybraneho radku','repairSelectedVoucherRow').addItem('Obnovit prehled pristupovych kodu','refreshAccessCodeOverview').addItem('Obnovit citelne casy zebricku','refreshLeaderboardTimes').addItem('Vygenerovat voucherovy kod','generateVoucherManual').addItem('Nainstalovat automaticke e-maily','installLeadStatusTrigger').addItem('Vygenerovat 10 kodu - delsi varianta','generateTenLongCodes').addItem('Vygenerovat 10 kodu - kratka varianta','generateTenShortCodes').addToUi(); }
 function setupSheets(){ Object.keys(SHEETS).forEach(k=>getSheet_(SHEETS[k], HEADERS[k])); setupLeadDropdowns_(); setupAccessCodeDropdowns_(); }
 function setupAccessCodeDropdowns_(){
   const sh=getSheet_(SHEETS.accessCodes, HEADERS.accessCodes);
@@ -76,7 +76,8 @@ function refreshAccessCodeOverview(){
   try{ SpreadsheetApp.getUi().alert('Prehled kodu byl obnoven.'); }catch(e){}
 }
 const LEAD_STATUS_OPTIONS = ['nové','čeká na platbu','potvrzeno','zaplaceno','odesláno','čeká na odpověď','zrušeno','vyřízeno'];
-const LEAD_AMOUNT_OPTIONS = ['1200','1500','1600','1900'];
+const LEAD_AMOUNT_OPTIONS = ['500','750','1000','1200','1500','1600','1900'];
+const FINANCIAL_VOUCHER_AMOUNTS = ['500','750','1000'];
 function setupLeadStatusValidation(){ setupLeadDropdowns_(); }
 function setupLeadDropdowns(){ setupLeadDropdowns_(); }
 function setupLeadDropdowns_(){
@@ -130,6 +131,141 @@ function processPaidLeadsManual(){
   const message='Zpracovano: '+processed+'\nPreskoceno: '+skipped+(errors.length?'\n\nChyby:\n'+errors.join('\n'):'');
   try{ SpreadsheetApp.getUi().alert(message); }catch(e){ Logger.log(message); }
 }
+function repairVoucherRows(){
+  try{ SpreadsheetApp.getUi().alert('Hromadna oprava voucheru je vypnuta. Oznacte konkretni radek v Leads a pouzijte: Opravit voucher vybraneho radku.'); }catch(e){}
+  return;
+  setupSheets();
+  const sh=getSheet_(SHEETS.leads, HEADERS.leads);
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String);
+  const lastRow=sh.getLastRow();
+  let repaired=0, skipped=0;
+  const errors=[];
+  for(let row=2; row<=lastRow; row++){
+    const values=sh.getRange(row,1,1,headers.length).getValues()[0];
+    const item={}; headers.forEach((h,i)=>item[h]=values[i]);
+    const type=String(item.type||'').trim().toLowerCase();
+    const status=normalizeLeadStatus_(item.status);
+    if(type!=='poukaz' || status!=='paid'){
+      skipped++;
+      continue;
+    }
+    try{
+      const p=parseJson_(item.payload,{});
+      const before=JSON.stringify({
+        voucherCode:String(item.voucherCode||'').trim(),
+        voucherValidUntil:formatVoucherDate_(item.voucherValidUntil),
+        accessCode:String(item.accessCode||'').trim()
+      });
+      const accessCode=isFinancialVoucher_(p) ? '' : (String(item.accessCode||'').trim() || ensureVoucherAccessCode_(item,p,row));
+      const voucher=ensureVoucherForLead_(item,p,row,accessCode,{trustLead:true});
+      if(!String(item.voucherCode||'').trim()) setLeadCell_(sh,row,headers,'voucherCode',voucher.code);
+      if(!String(item.voucherValidUntil||'').trim()) setLeadCell_(sh,row,headers,'voucherValidUntil',voucher.validUntil);
+      if(isFinancialVoucher_(p)){
+        setLeadCell_(sh,row,headers,'accessCode','');
+        setLeadCell_(sh,row,headers,'accessCodeCreatedAt','');
+      }else{
+        if(!String(item.accessCode||'').trim()) setLeadCell_(sh,row,headers,'accessCode',voucher.accessCode || accessCode);
+        if(!String(item.accessCodeCreatedAt||'').trim()) setLeadCell_(sh,row,headers,'accessCodeCreatedAt',new Date().toISOString());
+      }
+      const after=JSON.stringify({voucherCode:voucher.code,voucherValidUntil:voucher.validUntil,accessCode:voucher.accessCode || accessCode});
+      if(before!==after || !voucher.foundExisting) repaired++; else skipped++;
+    }catch(err){
+      errors.push('Radek '+row+': '+(err && err.message ? err.message : String(err)));
+    }
+  }
+  SpreadsheetApp.flush();
+  const message='Opraveno voucheru: '+repaired+'\nPreskoceno: '+skipped+(errors.length?'\n\nChyby:\n'+errors.join('\n'):'' );
+  try{ SpreadsheetApp.getUi().alert(message); }catch(e){ Logger.log(message); }
+}
+function repairSelectedVoucherRow(){
+  setupSheets();
+  const active=SpreadsheetApp.getActiveRange();
+  if(!active) return SpreadsheetApp.getUi().alert('Nejdrive oznacte radek objednavky v zalozce Leads.');
+  const leads=getSheet_(SHEETS.leads, HEADERS.leads);
+  if(active.getSheet().getName()!==SHEETS.leads || active.getRow()<2) return SpreadsheetApp.getUi().alert('Oznacte jeden radek v zalozce Leads.');
+  const row=active.getRow();
+  const headers=leads.getRange(1,1,1,leads.getLastColumn()).getValues()[0].map(String);
+  const values=leads.getRange(row,1,1,headers.length).getValues()[0];
+  const item={}; headers.forEach((h,i)=>item[h]=values[i]);
+  const type=String(item.type||'').trim().toLowerCase();
+  if(type!=='poukaz') return SpreadsheetApp.getUi().alert('Vybrany radek neni objednavka poukazu.');
+  const p=parseJson_(item.payload,{});
+  const financial=isFinancialVoucher_(p);
+  let accessCode=String(item.accessCode||'').trim();
+  let regeneratedAccessCode=false;
+  if(financial) accessCode='';
+  if(accessCode && accessCodeUsedOutsideLeadRow_(accessCode,row,String(item.email||''))){
+    accessCode='';
+    regeneratedAccessCode=true;
+    setLeadCell_(leads,row,headers,'accessCode','');
+  }
+  if(!financial && !accessCode){
+    const codeItem=Object.assign({},item,{accessCode:''});
+    accessCode=ensureVoucherAccessCode_(codeItem,p,row);
+  }
+  let voucherCode=String(item.voucherCode||'').trim();
+  if(!voucherCode){
+    voucherCode=createVoucherCode_();
+    setLeadCell_(leads,row,headers,'voucherCode',voucherCode);
+  }
+  let validUntil=formatVoucherDate_(item.voucherValidUntil);
+  if(!validUntil){
+    validUntil=voucherValidUntilFromLead_(item);
+    setLeadCell_(leads,row,headers,'voucherValidUntil',validUntil);
+  }
+  if(financial){
+    setLeadCell_(leads,row,headers,'accessCode','');
+    setLeadCell_(leads,row,headers,'accessCodeCreatedAt','');
+  }else{
+    if(!String(item.accessCode||'').trim() || regeneratedAccessCode) setLeadCell_(leads,row,headers,'accessCode',accessCode);
+    if(!String(item.accessCodeCreatedAt||'').trim() || regeneratedAccessCode) setLeadCell_(leads,row,headers,'accessCodeCreatedAt',new Date().toISOString());
+  }
+  upsertVoucherRowFromLead_(row,item,p,voucherCode,validUntil,accessCode);
+  SpreadsheetApp.flush();
+  SpreadsheetApp.getUi().alert('Voucher pro vybrany radek byl doplnen/opraven podle hodnot v Leads:\n'+voucherCode+'\nPlatnost: '+validUntil+(regeneratedAccessCode?'\n\nDuplicitni pristupovy kod byl nahrazen novym kodem:\n'+accessCode:''));
+}
+function upsertVoucherRowFromLead_(leadRow,item,p,voucherCode,validUntil,accessCode){
+  const sh=getSheet_(SHEETS.vouchers, HEADERS.vouchers);
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String);
+  const leadCol=headers.indexOf('leadRow');
+  const codeCol=headers.indexOf('voucherCode');
+  const emailCol=headers.indexOf('buyerEmail');
+  const buyerName=String(item.name||p['Jméno objednatele']||p['Jméno a příjmení']||p['Jméno']||'');
+  const buyerEmail=String(item.email||'');
+  const phone=String(item.phone||p['Telefon']||'');
+  const amount=String(item.amountKc||inferLeadAmountKc_('poukaz',p)||'');
+  const variant=isFinancialVoucher_(p) ? 'Finanční poukaz – '+amountLabel_(amount) : String(p['Varianta hry']||p['Varianta']||p['Typ poukazu']||'');
+  let targetRow=-1;
+  if(sh.getLastRow()>1){
+    const vals=sh.getRange(2,1,sh.getLastRow()-1,headers.length).getValues();
+    for(let i=0;i<vals.length;i++){
+      const sameCode=voucherCode && codeCol>=0 && normalize_(vals[i][codeCol])===normalize_(voucherCode);
+      const sameLead=leadCol>=0 && String(vals[i][leadCol])===String(leadRow);
+      const sameBuyer=!buyerEmail || emailCol<0 || normalize_(vals[i][emailCol])===normalize_(buyerEmail);
+      if(sameCode || (sameLead && sameBuyer)){ targetRow=i+2; break; }
+    }
+  }
+  const paidAt=czDateTime_();
+  const rowItem={
+    voucherCode,
+    status:'zaplaceno',
+    buyerName,
+    buyerEmail,
+    phone,
+    amountKc:amount,
+    variant,
+    createdAt:paidAt,
+    paidAt,
+    validUntil,
+    leadRow,
+    usedAt:'',
+    notes:'',
+    accessCode
+  };
+  const rowValues=headers.map(h=>rowItem[h]!==undefined?rowItem[h]:'');
+  if(targetRow>0) sh.getRange(targetRow,1,1,rowValues.length).setValues([rowValues]);
+  else sh.appendRow(rowValues);
+}
 function refreshLeaderboardTimes(){
   setupSheets();
   const sh=getSheet_(SHEETS.leaderboard, HEADERS.leaderboard);
@@ -150,41 +286,146 @@ function generateTenLongCodes(){ setupSheets(); const codes=createAccessCodes_({
 function generateTenShortCodes(){ setupSheets(); const codes=createAccessCodes_({count:10,status:'active',orderType:'kratka varianta',variant:'short'}); SpreadsheetApp.getUi().alert('Vygenerovane kody pro kratkou variantu:\n'+codes.join('\n')); }
 function generateVoucherManual(){ setupSheets(); const code=createVoucherCode_(); const sh=getSheet_(SHEETS.vouchers, HEADERS.vouchers); const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String); const item={voucherCode:code,status:'vytvořen',createdAt:czDateTime_()}; sh.appendRow(headers.map(h=>item[h]!==undefined?item[h]:'')); SpreadsheetApp.getUi().alert('Vygenerovaný voucherový kód:\n'+code); }
 function createVoucherCode_(){
-  const sh=getSheet_(SHEETS.vouchers, HEADERS.vouchers);
-  const existing=sh.getLastRow()>1 ? sh.getRange(2,1,sh.getLastRow()-1,1).getValues().flat().map(String) : [];
+  const existing=new Set();
+  addExistingCodes_(existing, SHEETS.vouchers, HEADERS.vouchers, 'voucherCode');
+  addExistingCodes_(existing, SHEETS.leads, HEADERS.leads, 'voucherCode');
   let code;
-  do { code='HP-V-'+Utilities.getUuid().replace(/-/g,'').slice(0,6).toUpperCase(); } while(existing.indexOf(code)>=0);
+  do { code='HP-V-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase(); } while(existing.has(normalize_(code)));
   return code;
 }
-function ensureVoucherForLead_(item,p,row,accessCode){
+function addExistingCodes_(target,sheetName,headersFallback,columnName){
+  const sh=getSheet_(sheetName, headersFallback);
+  const lastRow=sh.getLastRow();
+  if(lastRow<2) return;
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String);
+  const col=headers.indexOf(columnName)+1;
+  if(col<1) return;
+  sh.getRange(2,col,lastRow-1,1).getValues().flat().forEach(v=>{
+    const code=normalize_(v);
+    if(code) target.add(code);
+  });
+}
+function addExistingAccessCodes_(target){
+  addExistingCodes_(target, SHEETS.accessCodes, HEADERS.accessCodes, 'accessCode');
+  addExistingCodes_(target, SHEETS.leads, HEADERS.leads, 'accessCode');
+  addExistingCodes_(target, SHEETS.vouchers, HEADERS.vouchers, 'accessCode');
+}
+function accessCodeUsedOutsideLeadRow_(code,currentLeadRow,currentEmail){
+  const wanted=normalize_(code);
+  if(!wanted) return false;
+  const email=normalize_(currentEmail);
+  const leads=getSheet_(SHEETS.leads, HEADERS.leads);
+  if(leads.getLastRow()>1){
+    const headers=leads.getRange(1,1,1,leads.getLastColumn()).getValues()[0].map(String);
+    const accessCol=headers.indexOf('accessCode');
+    if(accessCol>=0){
+      const vals=leads.getRange(2,1,leads.getLastRow()-1,headers.length).getValues();
+      for(let i=0;i<vals.length;i++){
+        if(i+2===Number(currentLeadRow)) continue;
+        if(normalize_(vals[i][accessCol])===wanted) return true;
+      }
+    }
+  }
+  const vouchers=getSheet_(SHEETS.vouchers, HEADERS.vouchers);
+  if(vouchers.getLastRow()>1){
+    const headers=vouchers.getRange(1,1,1,vouchers.getLastColumn()).getValues()[0].map(String);
+    const accessCol=headers.indexOf('accessCode');
+    const leadCol=headers.indexOf('leadRow');
+    const emailCol=headers.indexOf('buyerEmail');
+    if(accessCol>=0){
+      const vals=vouchers.getRange(2,1,vouchers.getLastRow()-1,headers.length).getValues();
+      for(let i=0;i<vals.length;i++){
+        if(normalize_(vals[i][accessCol])!==wanted) continue;
+        const sameLead=leadCol>=0 && String(vals[i][leadCol])===String(currentLeadRow);
+        const sameEmail=email && emailCol>=0 && normalize_(vals[i][emailCol])===email;
+        if(!sameLead && !sameEmail) return true;
+      }
+    }
+  }
+  return false;
+}
+function ensureVoucherForLead_(item,p,row,accessCode,options){
+  const trustLead=!!(options && options.trustLead);
+  const financial=isFinancialVoucher_(p);
+  if(financial) accessCode='';
   const sh=getSheet_(SHEETS.vouchers, HEADERS.vouchers);
   const values=sh.getLastRow()>1 ? sh.getDataRange().getValues() : [HEADERS.vouchers];
   const headers=values[0].map(String);
   const leadCol=headers.indexOf('leadRow');
+  const codeCol=headers.indexOf('voucherCode');
   const validCol=headers.indexOf('validUntil');
   const accessCol=headers.indexOf('accessCode');
-  if(leadCol>=0){
+  const statusCol=headers.indexOf('status');
+  const paidAtCol=headers.indexOf('paidAt');
+  let code=String(item.voucherCode||'').trim();
+  let validUntil=formatVoucherDate_(item.voucherValidUntil);
+  let existingRow=-1;
+  let existingByCodeRow=-1;
+  if(leadCol>=0 || (code && codeCol>=0)){
     for(let i=1;i<values.length;i++){
-      if(String(values[i][leadCol])===String(row)){
-        const existingAccess=accessCol>=0 ? String(values[i][accessCol]||'') : '';
-        if(accessCode && accessCol>=0 && !existingAccess) sh.getRange(i+1,accessCol+1).setValue(accessCode);
-        return {code:String(values[i][0]||''), validUntil:validCol>=0 ? String(values[i][validCol]||'') : '', accessCode:existingAccess || accessCode || ''};
-      }
+      const sameLead=leadCol>=0 && String(values[i][leadCol])===String(row);
+      const sameCode=code && codeCol>=0 && normalize_(values[i][codeCol])===normalize_(code);
+      if(sameLead && existingRow<0) existingRow=i+1;
+      if(sameCode && existingByCodeRow<0) existingByCodeRow=i+1;
     }
   }
-  const code=createVoucherCode_();
+  existingRow=existingRow>0 ? existingRow : existingByCodeRow;
+  let existingAccess='';
+  if(existingRow>0){
+    const existing=values[existingRow-1];
+    existingAccess=accessCol>=0 ? String(existing[accessCol]||'') : '';
+    const existingCode=codeCol>=0 ? String(existing[codeCol]||'') : String(existing[0]||'');
+    const existingValid=validCol>=0 ? formatVoucherDate_(existing[validCol]) : '';
+    if(!code || !trustLead) code=existingCode || code;
+    if(!validUntil || !trustLead) validUntil=existingValid || validUntil;
+  }
+  if(!code) code=createVoucherCode_();
   const paidAt=czDateTime_();
-  const validUntil=voucherValidUntil_();
+  if(!validUntil) validUntil=voucherValidUntilFromLead_(item);
   const buyerName=String(item.name||p['Jméno objednatele']||p['Jméno a příjmení']||p['Jméno']||'');
   const buyerEmail=String(item.email||'');
   const phone=String(item.phone||p['Telefon']||'');
   const amount=String(item.amountKc||inferLeadAmountKc_('poukaz',p)||'');
-  const variant=String(p['Varianta hry']||p['Varianta']||p['Typ poukazu']||'');
+  const variant=financial ? 'Finanční poukaz – '+amountLabel_(amount) : String(p['Varianta hry']||p['Varianta']||p['Typ poukazu']||'');
   const rowItem={voucherCode:code,status:'zaplaceno',buyerName,buyerEmail,phone,amountKc:amount,variant,createdAt:paidAt,paidAt,validUntil,leadRow:row,usedAt:'',notes:'',accessCode:accessCode||''};
+  if(existingRow>0){
+    if(codeCol>=0) sh.getRange(existingRow,codeCol+1).setValue(code);
+    if(validCol>=0) sh.getRange(existingRow,validCol+1).setValue(validUntil);
+    if(accessCol>=0 && (accessCode || financial)) sh.getRange(existingRow,accessCol+1).setValue(accessCode);
+    if(statusCol>=0) sh.getRange(existingRow,statusCol+1).setValue('zaplaceno');
+    if(paidAtCol>=0 && !String(sh.getRange(existingRow,paidAtCol+1).getValue()||'').trim()) sh.getRange(existingRow,paidAtCol+1).setValue(paidAt);
+    return {code, validUntil, accessCode:financial ? '' : (accessCode||existingAccess||''), foundExisting:true};
+  }
   sh.appendRow(headers.map(h=>rowItem[h]!==undefined?rowItem[h]:''));
-  return {code, validUntil, accessCode:accessCode||''};
+  return {code, validUntil, accessCode:accessCode||'', foundExisting:false};
 }
-function voucherValidUntil_(){ const d=new Date(); d.setFullYear(d.getFullYear()+1); return Utilities.formatDate(d, 'Europe/Prague', 'dd.MM.yyyy'); }
+function voucherValidUntil_(){
+  const parts=Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd').split('-').map(Number);
+  const d=new Date(parts[0]+1, parts[1]-1, parts[2]);
+  return Utilities.formatDate(d, 'Europe/Prague', 'dd.MM.yyyy');
+}
+function voucherValidUntilFromLead_(item){
+  const paidAt=String(item.paidEmailSentAt||'').trim();
+  const base=paidAt ? new Date(paidAt) : new Date();
+  if(!isNaN(base)){
+    const parts=Utilities.formatDate(base, 'Europe/Prague', 'yyyy-MM-dd').split('-').map(Number);
+    const d=new Date(parts[0]+1, parts[1]-1, parts[2]);
+    return Utilities.formatDate(d, 'Europe/Prague', 'dd.MM.yyyy');
+  }
+  return voucherValidUntil_();
+}
+function formatVoucherDate_(value){
+  if(!value) return '';
+  if(Object.prototype.toString.call(value)==='[object Date]' && !isNaN(value)){
+    return Utilities.formatDate(value, 'Europe/Prague', 'dd.MM.yyyy');
+  }
+  const s=String(value).trim();
+  const cz=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if(cz) return ('0'+cz[1]).slice(-2)+'.'+('0'+cz[2]).slice(-2)+'.'+cz[3];
+  const d=new Date(s);
+  if(!isNaN(d)) return Utilities.formatDate(d, 'Europe/Prague', 'dd.MM.yyyy');
+  return s;
+}
 function ensureLeadAccessCode_(item,p,row,sourceLabel){
   if(String(item.accessCode||'').trim()) return String(item.accessCode).trim();
   const variant=leadVariant_(p,item);
@@ -209,6 +450,23 @@ function ensureVoucherAccessCode_(item,p,row){ return ensureLeadAccessCode_(item
 function leadVariant_(p,item){
   const text=String(p['Varianta hry']||p['Varianta']||p['Typ poukazu']||item?.variant||item?.orderType||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   return text.indexOf('krat')>=0 || text.indexOf('short')>=0 ? 'short' : 'long';
+}
+function voucherType_(p){
+  return String(p && p['Typ poukazu'] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+function isFinancialVoucher_(p){ return voucherType_(p).indexOf('financni castku')>=0; }
+function financialVoucherAmountKc_(p){
+  const raw=String(p && p['Hodnota poukazu'] || '').replace(/\s/g,'').replace(/Kč/gi,'');
+  return FINANCIAL_VOUCHER_AMOUNTS.indexOf(raw)>=0 ? raw : '';
+}
+function validateVoucherPayload_(p){
+  const type=voucherType_(p);
+  if(type.indexOf('celou hru')>=0){
+    if(!String(p['Varianta hry']||'').trim() || !String(p['Počet hráčů']||'').trim()) return {ok:false,error:'missing_voucher_game_fields'};
+    return {ok:true};
+  }
+  if(isFinancialVoucher_(p)) return financialVoucherAmountKc_(p) ? {ok:true} : {ok:false,error:'invalid_voucher_amount'};
+  return {ok:false,error:'invalid_voucher_type'};
 }
 function installLeadStatusTrigger(){ ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='leadStatusOnEdit_').forEach(t=>t && ScriptApp.deleteTrigger(t)); ScriptApp.newTrigger('leadStatusOnEdit_').forSpreadsheet(workbook_()).onEdit().create(); }
 
@@ -304,7 +562,7 @@ function variantFromCode_(code, orderType){ const c=normalize_(code).replace(/[^
 function variantFromParam_(p){ const v=String(p.variant||p.gameVariant||'').toLowerCase(); if(v==='short' || v==='kratka' || v==='krátká') return 'short'; if(v==='long' || v==='delsi' || v==='delší') return 'long'; return variantFromCode_(p.accessCode||p.code||'', p.orderType||''); }
 function variantPrefix_(variant){ return variant==='short' ? 'K' : 'D'; }
 function variantLabel_(variant){ return variant==='short' ? 'kratka varianta' : 'delsi varianta'; }
-function touchAccessCode_(code, values){ const sh=getSheet_(SHEETS.accessCodes,HEADERS.accessCodes); const vals=sh.getDataRange().getValues(); const headers=vals[0].map(String); const target=normalize_(code); const enriched=accessCodeTimeValues_(values); for(let r=1;r<vals.length;r++){ if(normalize_(vals[r][0])===target){ Object.keys(enriched).forEach(k=>{ const c=headers.indexOf(k); if(c>=0){ const cell=sh.getRange(r+1,c+1); cell.clearDataValidations(); cell.setValue(enriched[k]); } }); return; } } }
+function touchAccessCode_(code, values){ const sh=getSheet_(SHEETS.accessCodes,HEADERS.accessCodes); const vals=sh.getDataRange().getValues(); const headers=vals[0].map(String); const target=normalize_(code); const enriched=accessCodeTimeValues_(values); for(let r=1;r<vals.length;r++){ if(normalize_(vals[r][0])===target){ Object.keys(enriched).forEach(k=>{ const c=headers.indexOf(k); if(c>=0) sh.getRange(r+1,c+1).setValue(enriched[k]); }); return; } } }
 function deviceId_(e){ return String(e.parameter.deviceId||'').trim(); }
 function accessCodeDeviceConflict_(rec, deviceId){ const active=String(rec && rec.activeDeviceId || '').trim(); return !!(deviceId && active && active!==deviceId); }
 function ensureActiveDevice_(accessCode, e){
@@ -382,6 +640,10 @@ function saveLead_(e){
   const spamCheck=leadSpamCheck_(e,p,payloadText);
   if(!spamCheck.ok) return json_({ok:false,error:spamCheck.error||'spam'},e);
   const type=String(e.parameter.type||'kontakt'); const name=String(p['Jméno a příjmení']||p['Jméno objednatele']||p['Kontaktní osoba']||p['Jméno']||p['Název firmy']||'');
+  if(type==='poukaz'){
+    const voucherCheck=validateVoucherPayload_(p);
+    if(!voucherCheck.ok) return json_({ok:false,error:voucherCheck.error},e);
+  }
   const email=String(p['E-mail']||''), phone=String(p['Telefon']||'');
   const amountKc=inferLeadAmountKc_(type,p);
   const initialStatus=type==='poukaz' ? 'čeká na platbu' : 'nové';
@@ -463,6 +725,7 @@ function leadInternalNotificationBody_(type,p,item){
 }
 function inferLeadAmountKc_(type,p){
   if(type!=='poukaz') return '';
+  if(isFinancialVoucher_(p)) return financialVoucherAmountKc_(p);
   const variantText=String(p['Varianta hry']||p['Varianta']||p['Typ poukazu']||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const playersText=String(p['Počet hráčů']||p['Pocet hracu']||p['Počet osob']||'');
   const match=playersText.match(/\d+/);
@@ -485,7 +748,7 @@ function leadPaymentIdentifier_(name,p,item){
   return 'Dárkový poukaz - '+who;
 }
 function createAccessCodes_(p){
-  const sh=getSheet_(SHEETS.accessCodes,HEADERS.accessCodes); const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String); const count=Math.max(1,Math.min(100,Number(p.count||1))); const existing=new Set(rows_(SHEETS.accessCodes).map(r=>normalize_(r.accessCode))); const out=[], batch=[], now=new Date().toISOString(); const variant=variantFromParam_(p); const prefix=variantPrefix_(variant);
+  const sh=getSheet_(SHEETS.accessCodes,HEADERS.accessCodes); const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String); const count=Math.max(1,Math.min(100,Number(p.count||1))); const existing=new Set(); addExistingAccessCodes_(existing); const out=[], batch=[], now=new Date().toISOString(); const variant=variantFromParam_(p); const prefix=variantPrefix_(variant);
   while(out.length<count){ const code='GZ-'+prefix+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase(); if(existing.has(normalize_(code))) continue; existing.add(normalize_(code)); out.push(code); const assignedAt=String(p.customerName||p.email||p.phone||'')?now:''; const item=accessCodeTimeValues_({accessCode:code,customerName:String(p.customerName||''),email:String(p.email||''),phone:String(p.phone||''),orderType:String(p.orderType||variantLabel_(variant)),variant,status:String(p.status||'active'),createdAt:now,assignedAt,notes:String(p.notes||''),teamId:'',teamName:'',startedAt:'',lastUsedAt:'',reviewEmailSentAt:'',gameStatus:'nepouzity',currentStation:'',stationTitle:'',updatedAtCz:'',finishTimeCz:''}); batch.push(headers.map(h=>item[h]!==undefined?item[h]:'')); }
   sh.getRange(sh.getLastRow()+1,1,batch.length,headers.length).setValues(batch); return out;
 }
@@ -596,33 +859,39 @@ function leadStatusOnEdit_(e){
   handleLeadStatusRow_(sh, range.getRow(), headers);
 }
 function handleLeadStatusRow_(sh, row, headers){
-  const values=sh.getRange(row,1,1,headers.length).getValues()[0];
-  const item={}; headers.forEach((h,i)=>item[h]=values[i]);
-  const status=normalizeLeadStatus_(item.status);
-  const type=String(item.type||'').trim().toLowerCase();
-  const email=String(item.email||'').trim();
-  if(email.indexOf('@')<0) return;
-  const p=parseJson_(item.payload,{});
-  const name=String(item.name||p['Jméno a příjmení']||p['Jméno objednatele']||p['Kontaktní osoba']||p['Jméno']||'');
-  if(status==='confirmed' && !String(item.confirmedEmailSentAt||'').trim()){
-    sendPublicEmail_({to:email,subject:confirmedSubject_(type),body:confirmedBody_(type,name,p,item)});
-    setLeadCell_(sh,row,headers,'confirmedEmailSentAt',new Date().toISOString());
-  }
-  if(status==='paid' && !String(item.paidEmailSentAt||'').trim()){
-    const accessCode=type==='rezervace' ? ensureReservationAccessCode_(item,p,row) : (type==='poukaz' ? ensureVoucherAccessCode_(item,p,row) : '');
-    const voucher=type==='poukaz' ? ensureVoucherForLead_(item,p,row,accessCode) : {code:'',validUntil:'',accessCode:''};
-    if(type==='poukaz'){
-      setLeadCell_(sh,row,headers,'voucherCode',voucher.code);
-      setLeadCell_(sh,row,headers,'voucherValidUntil',voucher.validUntil);
-      setLeadCell_(sh,row,headers,'accessCode',accessCode);
-      setLeadCell_(sh,row,headers,'accessCodeCreatedAt',new Date().toISOString());
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    const values=sh.getRange(row,1,1,headers.length).getValues()[0];
+    const item={}; headers.forEach((h,i)=>item[h]=values[i]);
+    const status=normalizeLeadStatus_(item.status);
+    const type=String(item.type||'').trim().toLowerCase();
+    const email=String(item.email||'').trim();
+    if(email.indexOf('@')<0) return;
+    const p=parseJson_(item.payload,{});
+    const name=String(item.name||p['Jméno a příjmení']||p['Jméno objednatele']||p['Kontaktní osoba']||p['Jméno']||'');
+    if(status==='confirmed' && !String(item.confirmedEmailSentAt||'').trim()){
+      sendPublicEmail_({to:email,subject:confirmedSubject_(type),body:confirmedBody_(type,name,p,item)});
+      setLeadCell_(sh,row,headers,'confirmedEmailSentAt',new Date().toISOString());
     }
-    if(type==='rezervace'){
-      setLeadCell_(sh,row,headers,'accessCode',accessCode);
-      setLeadCell_(sh,row,headers,'accessCodeCreatedAt',new Date().toISOString());
+    if(status==='paid' && !String(item.paidEmailSentAt||'').trim()){
+      const accessCode=type==='rezervace' ? ensureReservationAccessCode_(item,p,row) : (type==='poukaz' && !isFinancialVoucher_(p) ? ensureVoucherAccessCode_(item,p,row) : '');
+      const voucher=type==='poukaz' ? ensureVoucherForLead_(item,p,row,accessCode) : {code:'',validUntil:'',accessCode:''};
+      if(type==='poukaz'){
+        setLeadCell_(sh,row,headers,'voucherCode',voucher.code);
+        setLeadCell_(sh,row,headers,'voucherValidUntil',voucher.validUntil);
+        setLeadCell_(sh,row,headers,'accessCode',accessCode);
+        setLeadCell_(sh,row,headers,'accessCodeCreatedAt',accessCode ? new Date().toISOString() : '');
+      }
+      if(type==='rezervace'){
+        setLeadCell_(sh,row,headers,'accessCode',accessCode);
+        setLeadCell_(sh,row,headers,'accessCodeCreatedAt',new Date().toISOString());
+      }
+      sendPublicEmail_({to:email,subject:paidSubject_(type),body:paidBody_(type,name,p,item,voucher.code,accessCode)});
+      setLeadCell_(sh,row,headers,'paidEmailSentAt',new Date().toISOString());
     }
-    sendPublicEmail_({to:email,subject:paidSubject_(type),body:paidBody_(type,name,p,item,voucher.code,accessCode)});
-    setLeadCell_(sh,row,headers,'paidEmailSentAt',new Date().toISOString());
+  }finally{
+    lock.releaseLock();
   }
 }
 function normalizeLeadStatus_(status){

@@ -565,7 +565,7 @@ function renderWebsite(){
   <section class="web-section"><h2>Pro koho je Grollova zlatá stopa?</h2><div class="web-grid five">${webAudience('Pro páry','Originální zážitek v Plzni, který je mnohem zajímavější než obyčejná procházka nebo večeře.')}${webAudience('Pro přátele','Společné dobrodružství, při kterém si vyzkoušíte týmovou spolupráci, logiku i postřeh.')}${webAudience('Pro rodiny','Zábavná cesta městem, při které se zapojí děti i dospělí. Menší děti budou potřebovat pomoc dospělých.')}${webAudience('Pro turisty','Poznáte Plzeň jinak než podle běžného průvodce. Město se na několik hodin promění v hru.')}${webAudience('Pro firmy','Netradiční teambuilding, při kterém nejde o nudné sezení v místnosti, ale o společný zážitek v ulicích historické Plzně.')}</div><div class="section-divider-art compass-art"><img class="web-illustration-small" src="assets/images/web_kompas.jpg" alt="Starý kompas jako symbol cesty a hledání směru" loading="lazy"></div></section>
   <section id="cenik" class="web-section"><h2>Ceník hry</h2><p class="section-lead">Vyberte si variantu podle toho, kolik času chcete Grollově zlaté stopě věnovat. Rozdíl je v počtu zastávek, množství šifer a rekvizit.</p><div class="price-grid game-variants"><div class="price-card featured"><p class="price-badge">Doporučujeme!</p><h3>Delší varianta</h3><p class="variant-meta">13 zastávek · přibližně 4–5 hodin hry</p><p>Plný zážitek z Grollovy zlaté stopy. Čeká vás více šifer, více rekvizit a dobrodružství, které si užijete naplno.</p><div class="variant-prices"><div><span>2 hráči</span><strong>1 500 Kč</strong></div><div><span>3 a více hráčů</span><strong>1 900 Kč</strong></div></div></div><div class="price-card"><p class="price-badge">Když máte méně času</p><h3>Krátká varianta</h3><p class="variant-meta">7 zastávek · přibližně 2–3 hodiny hry</p><p>Kratší verze pro týmy, které chtějí hrát, ale nemají tolik času. Pořád vás čekají šifry, rekvizity a tajemství ukryté v ulicích Plzně.</p><div class="variant-prices"><div><span>2 hráči</span><strong>1 200 Kč</strong></div><div><span>3 a více hráčů</span><strong>1 600 Kč</strong></div></div></div></div><p>Cena zahrnuje zapůjčení herního batohu s rekvizitami, přístup do herní webové aplikace a celý herní zážitek.</p><p class="note">Při převzetí batohu se skládá vratná záloha 1 000 Kč. Zálohu je možné složit v hotovosti nebo přes QR platbu. Po vrácení kompletního a nepoškozeného batohu bude záloha vrácena zpět, u QR platby zpravidla do 24 hodin.</p></section>
   <section id="rezervace" class="web-section split"><div><h2>Rezervujte si dobrodružství v Plzni</h2><p>Vyberte si variantu hry, termín a počet hráčů. Termín vám nejdříve potvrdíme e-mailem a poté pošleme platební údaje.</p><p>Rezervace je závazná po uhrazení celé ceny hry. Platba probíhá QR kódem nebo bankovním převodem. Batoh si převezmete na startu hry proti vratné záloze.</p><ul><li>delší varianta 13 zastávek, cca 4–5 hodin</li><li>krátká varianta 7 zastávek, cca 2–3 hodiny</li><li>termín potvrdíme před platbou</li></ul></div>${webForm('rezervace','Rezervace hry',['Jméno a příjmení','E-mail','Telefon','Varianta hry','Požadovaný termín','Požadovaný čas','Počet dospělých','Počet dětí a věk','Odkud jste se o nás dozvěděli?','Poznámka'],true,'Děkujeme za rezervaci. Termín ověříme a brzy vám pošleme potvrzení s platebními údaji.')}</section>
-  <section id="poukazy" class="web-section split alt-bg"><div><h2>Darujte Plzeň jako dobrodružství</h2><p>Hledáte originální dárek, který neskončí v šuplíku? Darujte zážitek, při kterém se Plzeň promění v hru.</p><p>Dárkový poukaz na Grollovu zlatou stopu je vhodný pro páry, přátele, rodiny i všechny, kteří mají rádi zážitky, historii, šifry a trochu tajemství.</p><p>Poukaz vystavíme elektronicky s unikátním kódem. Platnost poukazu je 12 měsíců od zaplacení a obdarovaný si termín hry vybere později.</p><div class="section-divider-art voucher-art"><img class="web-illustration voucher-illustration" src="assets/images/web_darkovy_voucher_fade.png" alt="Dárkový voucher na hru Grollova zlatá stopa" loading="lazy"></div></div>${webForm('poukaz','Objednat dárkový poukaz',['Jméno objednatele','E-mail','Telefon','Varianta hry','Počet hráčů','Poznámka'],false,'Děkujeme za objednávku poukazu. Brzy vám pošleme platební údaje.')}</section>
+  <section id="poukazy" class="web-section split alt-bg"><div><h2>Darujte Plzeň jako dobrodružství</h2><p>Hledáte originální dárek, který neskončí v šuplíku? Darujte zážitek, při kterém se Plzeň promění v hru.</p><p>Dárkový poukaz na Grollovu zlatou stopu je vhodný pro páry, přátele, rodiny i všechny, kteří mají rádi zážitky, historii, šifry a trochu tajemství.</p><p>Vybrat si můžete poukaz na celou krátkou či dlouhou variantu hry. Pokud nechcete darovat celou hru, zvolte poukaz na finanční částku 500, 750 nebo 1 000 Kč. Obdarovaný ji uplatní při rezervaci a případný rozdíl jednoduše doplatí.</p><p>Poukaz vystavíme elektronicky s unikátním kódem. Standardně je bez<br class="voucher-copy-break">jména, pouze s uvedením varianty hry nebo finanční hodnoty a data<br class="voucher-copy-break">platnosti. Pokud si přejete doplnit jméno obdarovaného nebo krátké věnování, napište je do poznámky. Platnost poukazu je 12 měsíců od zaplacení a obdarovaný si termín hry vybere později.</p><div class="section-divider-art voucher-art"><img class="web-illustration voucher-illustration" src="assets/images/web_darkovy_voucher_fade.png" alt="Dárkový voucher na hru Grollova zlatá stopa" loading="lazy"></div></div>${voucherOrderForm()}</section>
   <section id="firmy" class="web-section split"><div><h2>Teambuilding, který se neodehrává u stolu</h2><p>Zapomeňte na běžný firemní program. Grollova zlatá stopa vezme váš tým do ulic Plzně, kde bude potřeba spolupracovat, hledat souvislosti, řešit šifry a používat skutečné herní rekvizity.</p><p>Hra podporuje komunikaci, týmové myšlení a zapojení všech členů skupiny. Každý si může najít svou roli.</p><p>Je to ideální volba pro menší firemní týmy, neformální teambuilding nebo zážitkový program v Plzni.</p><div class="section-divider-art team-art"><img class="web-illustration voucher-illustration team-illustration" src="assets/images/web_teambuilding.jpg" alt="Teambuildingová atmosféra se společnou mapou, kompasem a týmovou spoluprací" loading="lazy"></div></div>${webForm('firma','Poptat firemní termín',['Název firmy','Kontaktní osoba','E-mail','Telefon','Počet osob','Preferovaný termín','Poznámka'],false,'Děkujeme za poptávku. Brzy se vám ozveme.')}</section>
   <section class="web-section"><h2>Venkovní únikovka v Plzni</h2><p>Hledáte originální únikovku v Plzni, která vás nezavře do jedné místnosti? Grollova zlatá stopa je venkovní úniková hra v historickém centru Plzně. Čekají vás šifry, skutečné rekvizity, zámky, tajemství plzeňských ulic a příběh muže, který změnil chuť piva.</p><p>Hru si můžete zahrát jako kratší variantu na 2–3 hodiny nebo jako plnou delší variantu na 4–5 hodin. Hodí se pro páry, přátele, rodiny i menší firemní týmy, které chtějí zažít Plzeň jinak než při běžné procházce.</p></section>
   <section id="faq" class="web-section"><h2>FAQ</h2><div class="faq-grid">${webFaq('Musíme si instalovat aplikaci?','Ne. Hra běží jako webová aplikace v prohlížeči telefonu. Nic dopředu nestahujete ani neinstalujete.')}${webFaq('Kolik mobilních dat hra spotřebuje?','Datová náročnost je nízká. Nejvíc dat vezmou obrázky a zvukové ukázky, ale běžný mobilní tarif by měl bohatě stačit. Doporučujeme mít nabitý telefon a ideálně powerbanku.')}${webFaq('Co si vzít s sebou?','Nabitý chytrý telefon, mobilní internet, pohodlnou obuv a oblečení podle počasí. Ideální je také powerbanka. Vše důležité ke hře dostanete na startu v herním batohu.')}${webFaq('Jak je to se zálohou na batoh?','Záloha je vratná a po vrácení kompletního batohu ji dostanete zpět. Běžné opotřebení neřešíme; záloha slouží hlavně pro případ ztráty, nevrácení nebo většího poškození vybavení.')}${webFaq('Jaká jsou pravidla hry?','Hra probíhá ve veřejném prostoru. Není potřeba nic ničit, rozebírat, přelézat ani násilím otevírat. Hráči dodržují pravidla silničního provozu a za děti odpovídá dospělý doprovod. Podrobnosti najdete v <a href="#/obchodni-podminky">obchodních a storno podmínkách</a>.')}${webFaq('Dozvíme se trasu předem?','Ne. Přesná trasa je součástí hry a budete ji objevovat postupně. Předem znáte pouze místo startu.')}${webFaq('Jaký je rozdíl mezi variantami?','Delší varianta má 13 zastávek, více šifer a více rekvizit. Krátká varianta má 7 zastávek a hodí se pro týmy, které chtějí hrát, ale mají jen 2–3 hodiny času.')}${webFaq('Jaká je obtížnost hry?','Hra je vhodná pro začátečníky i zkušenější luštitele. Obtížnost si přirozeně nastavíte množstvím nápověd: začátečníci se mohou nechat postupně navést, pokročilé týmy mohou zkusit projít hru s minimem pomoci.')}${webFaq('Co když se zasekneme?','Ve hře jsou dostupné nápovědy, které vás postupně navedou dál.')}${webFaq('Je hra vhodná pro děti?','Ano, ale šifry jsou navržené hlavně pro dospělé a starší děti. Menší děti se mohou zapojit s pomocí dospělých.')}${webFaq('Je trasa vhodná pro kočárek?','Trasa vede centrem Plzně po veřejných cestách a většina úseků je s kočárkem zvládnutelná. Počítejte ale s městským terénem, dlažbou a místy, kde může být pohodlnější pomoc druhé osoby.')}${webFaq('Můžeme vzít psa?','Ano, pokud je pes zvyklý na město, lidi a delší procházku. Hra probíhá venku ve veřejném prostoru, pes ale musí být po celou dobu pod kontrolou majitele.')}${webFaq('Jak dlouho hra trvá?','Krátká varianta trvá přibližně 2–3 hodiny. Delší varianta je hlavní plná verze hry a zabere přibližně 4–5 hodin.')}${webFaq('Kolik měří trasa?','Přibližně 4 km.')}${webFaq('Kde hra začíná?','V hlavní hale plzeňského vlakového nádraží, u sochy Železničáře.')}${webFaq('Co když bude pršet?','Hra probíhá venku, proto doporučujeme sledovat počasí. V případě velmi nepříznivého počasí je možné domluvit náhradní termín.')}</div></section>
@@ -579,6 +579,35 @@ function webReason(title,text){return `<article class="reason-card"><h3>${title}
 function webStep(n,title,text){return `<article class="step"><span>${n}</span><div><h3>${title}</h3><p>${text}</p></div></article>`}
 function webAudience(title,text){return `<article class="audience"><h3>${title}</h3><p>${text}</p></article>`}
 function webFaq(q,a){return `<details><summary>${q}</summary><p>${a}</p></details>`}
+function voucherOrderForm(){
+ const startedAt=Date.now();
+ const msg='Děkujeme za objednávku poukazu. Platební údaje jsme vám poslali e-mailem.';
+ return `<form class="web-form voucher-order-form" data-started-at="${startedAt}" onsubmit="submitLeadForm(event,'poukaz','${msg}')"><h3>Objednat dárkový poukaz</h3>
+  <input class="hp-field" name="website" tabindex="-1" autocomplete="off"><input class="hp-field" name="homepage" tabindex="-1" autocomplete="off"><input type="hidden" name="formStartedAt" value="${startedAt}">
+  <label>Typ poukazu<select name="Typ poukazu" required onchange="updateVoucherOrderFields(this.form)"><option value="">Vyberte typ poukazu</option><option value="Poukaz na celou hru">Poukaz na celou hru</option><option value="Poukaz na finanční částku">Poukaz na finanční částku</option></select></label>
+  <label>Jméno objednatele<input name="Jméno objednatele" type="text" required autocomplete="name"></label>
+  <label>E-mail<input name="E-mail" type="email" required autocomplete="email"></label>
+  <label>Telefon<input name="Telefon" type="tel" autocomplete="tel"></label>
+  <div class="voucher-order-fields" data-voucher-fields="game" hidden>
+   <label>Varianta hry<select name="Varianta hry" required disabled><option value="">Vyberte variantu</option><option>Delší varianta – 13 zastávek, cca 4–5 hodin</option><option>Krátká varianta – 7 zastávek, cca 2–3 hodiny</option></select></label>
+   <label>Počet hráčů<input name="Počet hráčů" type="text" inputmode="numeric" required disabled></label>
+  </div>
+  <div class="voucher-order-fields" data-voucher-fields="amount" hidden>
+   <label>Hodnota poukazu<select name="Hodnota poukazu" required disabled><option value="">Vyberte hodnotu</option><option value="500 Kč">500 Kč</option><option value="750 Kč">750 Kč</option><option value="1 000 Kč">1 000 Kč</option></select></label>
+  </div>
+  <label>Poznámka<input name="Poznámka" type="text" data-long="1"></label>
+  <label class="check"><input type="checkbox" required> <span>Souhlasím se <a href="#/zasady-osobnich-udaju" onclick="event.stopPropagation()">zpracováním osobních údajů</a>.</span></label>
+  <button class="web-cta" type="submit">Odeslat</button><p class="form-confirm" aria-live="polite"></p>
+ </form>`;
+}
+function updateVoucherOrderFields(form){
+ if(!form) return;
+ const type=String(form.elements['Typ poukazu']?.value || '');
+ const game=type==='Poukaz na celou hru';
+ const amount=type==='Poukaz na finanční částku';
+ form.querySelectorAll('[data-voucher-fields="game"]').forEach(el=>{ el.hidden=!game; el.querySelectorAll('input,select,textarea').forEach(field=>field.disabled=!game); });
+ form.querySelectorAll('[data-voucher-fields="amount"]').forEach(el=>{ el.hidden=!amount; el.querySelectorAll('input,select,textarea').forEach(field=>field.disabled=!amount); });
+}
 function webForm(type,title,fields,terms,msg){
  const startedAt=Date.now();
  const inputs=fields.map(f=>{
@@ -650,6 +679,7 @@ async function submitLeadForm(e,type,message){
   if(confirm) confirm.textContent=message;
   reportLeadConversion(type);
   form.reset();
+  if(type==='poukaz') updateVoucherOrderFields(form);
  }catch(err){
   if(confirm) confirm.textContent='Odeslání se nepodařilo. Zkuste to prosím znovu nebo nám napište e-mail.';
   toast('Odeslání se nepodařilo. Zkuste to prosím znovu.');
@@ -657,6 +687,7 @@ async function submitLeadForm(e,type,message){
   if(btn) btn.disabled=false;
  }
 }
+window.updateVoucherOrderFields = updateVoucherOrderFields;
 function renderAccessGate(){
  app.innerHTML = `<main class="phone access-gate"><section class="content"><div class="hero hero-intro"><h1>Spustit hru</h1><p>Zadejte přístupový kód, který jste obdrželi po rezervaci.</p></div><div class="card"><label>Přístupový kód</label><input id="accessCode" type="text" placeholder="KÓD" autocomplete="one-time-code"><button id="accessContinue" class="btn" type="button" style="margin-top:12px">Pokračovat</button><p id="accessError" class="small" style="display:none;color:#b3261e;font-weight:800;margin-top:10px">Tento kód není platný. Zkontrolujte ho prosím a zkuste to znovu.</p><div id="accessTakeover" class="card" style="display:none"><p><b>Hra už běží na jiném telefonu.</b></p><p>Jeden přístupový kód může být aktivní pouze na jednom zařízení. Pokud se hlavní telefon vybil, ztratil připojení nebo chcete ve hře pokračovat tady, můžete hru převzít na tento telefon.</p><button class="btn danger" type="button" onclick="verifyAccessCode(true)">Převzít hru na tento telefon</button></div><p class="small muted">Kód slouží pouze pro spuštění zaplacené hry.</p></div><button class="btn ghost" type="button" onclick="backToWebsite()">Zpět na web</button></section></main>`;
  setTimeout(()=>{
@@ -1410,13 +1441,26 @@ const VOUCHER_FIELDS = {
   variant: { x: 805, y: 638, w: 430, h: 52, font: 26, align: 'center' },
   validUntil: { x: 794, y: 733, w: 300, h: 52, font: 26, align: 'center' }
 };
-function voucherFieldStyle(fieldName){
- const f=VOUCHER_FIELDS[fieldName];
- const left=(f.x / VOUCHER_TEMPLATE_SIZE.width * 100).toFixed(4);
- const top=(f.y / VOUCHER_TEMPLATE_SIZE.height * 100).toFixed(4);
- const width=(f.w / VOUCHER_TEMPLATE_SIZE.width * 100).toFixed(4);
- const height=(f.h / VOUCHER_TEMPLATE_SIZE.height * 100).toFixed(4);
- const font=`clamp(${Math.max(9, Math.round(f.font * 0.58))}px, ${(f.font / VOUCHER_TEMPLATE_SIZE.width * 100).toFixed(3)}vw, ${f.font}px)`;
+const FINANCIAL_VOUCHER_TEMPLATE_SRC = 'assets/images/darkovy-voucher-financni-template.jpg';
+const FINANCIAL_VOUCHER_TEMPLATE_SIZE = { width: 1280, height: 960 };
+const FINANCIAL_VOUCHER_FIELDS = {
+ code: { x: 883, y: 163, w: 230, h: 37, font: 18, align: 'center' },
+ amount: { x: 712, y: 564, w: 380, h: 46, font: 26, align: 'center' },
+ validUntil: { x: 702, y: 648, w: 265, h: 46, font: 26, align: 'center' }
+};
+function voucherConfig(type){
+ return type==='financial'
+  ? {src:FINANCIAL_VOUCHER_TEMPLATE_SRC,size:FINANCIAL_VOUCHER_TEMPLATE_SIZE,fields:FINANCIAL_VOUCHER_FIELDS}
+  : {src:VOUCHER_TEMPLATE_SRC,size:VOUCHER_TEMPLATE_SIZE,fields:VOUCHER_FIELDS};
+}
+function voucherFieldStyle(fieldName,type='game'){
+ const config=voucherConfig(type);
+ const f=config.fields[fieldName];
+ const left=(f.x / config.size.width * 100).toFixed(4);
+ const top=(f.y / config.size.height * 100).toFixed(4);
+ const width=(f.w / config.size.width * 100).toFixed(4);
+ const height=(f.h / config.size.height * 100).toFixed(4);
+ const font=`clamp(${Math.max(9, Math.round(f.font * 0.58))}px, ${(f.font / config.size.width * 100).toFixed(3)}vw, ${f.font}px)`;
  return `left:${left}%;top:${top}%;width:${width}%;height:${height}%;font-size:${font};text-align:${f.align};`;
 }
 function voucherDefaultValidUntil(){
@@ -1425,10 +1469,12 @@ function voucherDefaultValidUntil(){
  return d.toLocaleDateString('cs-CZ', {day:'2-digit', month:'2-digit', year:'numeric'});
 }
 function voucherFormData(){
+ const type=$('#voucherType')?.value === 'financial' ? 'financial' : 'game';
  const code=($('#voucherCode')?.value || 'HP-V-8F3K2A').trim();
  const variant=($('#voucherVariant')?.value || 'Delší varianta').trim();
+ const amount=($('#voucherAmount')?.value || '500 Kč').trim();
  const validUntil=($('#voucherValidUntil')?.value || voucherDefaultValidUntil()).trim();
- return {code, variant, validUntil};
+ return {type, code, variant, amount, validUntil};
 }
 function voucherVariantDisplayText(variant){
  const raw=String(variant || '').trim();
@@ -1438,25 +1484,31 @@ function voucherVariantDisplayText(variant){
  return raw || '13 zastávek · cca 4–5 hodin hry';
 }
 function voucherTemplateHtml(data={}){
- const v={code:data.code || 'HP-V-8F3K2A', variant:data.variant || 'Delší varianta', validUntil:data.validUntil || voucherDefaultValidUntil()};
- return `<section class="voucher-template-preview" aria-label="Dárkový voucher" style="position:relative;width:min(100%,760px);aspect-ratio:${VOUCHER_TEMPLATE_SIZE.width} / ${VOUCHER_TEMPLATE_SIZE.height};margin:14px auto;overflow:hidden">
-  <img src="${VOUCHER_TEMPLATE_SRC}" alt="Dárkový voucher Grollova zlatá stopa" style="display:block;width:100%;height:100%;object-fit:contain">
-  <div id="voucherPreviewCode" class="cert-field" style="${voucherFieldStyle('code')}">${escapeHtml(v.code)}</div>
-  <div id="voucherPreviewVariant" class="cert-field" style="${voucherFieldStyle('variant')}">${escapeHtml(voucherVariantDisplayText(v.variant))}</div>
-  <div id="voucherPreviewValidUntil" class="cert-field" style="${voucherFieldStyle('validUntil')}">${escapeHtml(v.validUntil)}</div>
+ const v={type:data.type==='financial'?'financial':'game',code:data.code || 'HP-V-8F3K2A',variant:data.variant || 'Delší varianta',amount:data.amount || '500 Kč',validUntil:data.validUntil || voucherDefaultValidUntil()};
+ const config=voucherConfig(v.type);
+ const middle=v.type==='financial'
+  ? `<div id="voucherPreviewAmount" class="cert-field" style="${voucherFieldStyle('amount',v.type)}">${escapeHtml(v.amount)}</div>`
+  : `<div id="voucherPreviewVariant" class="cert-field" style="${voucherFieldStyle('variant',v.type)}">${escapeHtml(voucherVariantDisplayText(v.variant))}</div>`;
+ return `<section class="voucher-template-preview" aria-label="Dárkový voucher" style="position:relative;width:min(100%,760px);aspect-ratio:${config.size.width} / ${config.size.height};margin:14px auto;overflow:hidden">
+  <img src="${config.src}" alt="Dárkový voucher Grollova zlatá stopa" style="display:block;width:100%;height:100%;object-fit:contain">
+  <div id="voucherPreviewCode" class="cert-field" style="${voucherFieldStyle('code',v.type)}">${escapeHtml(v.code)}</div>
+  ${middle}
+  <div id="voucherPreviewValidUntil" class="cert-field" style="${voucherFieldStyle('validUntil',v.type)}">${escapeHtml(v.validUntil)}</div>
  </section>`;
 }
 function openVoucherTool(){
  const validUntil=voucherDefaultValidUntil();
  modal(`<h2>Dárkový voucher</h2><p class="small muted">Náhled pro kontrolu umístění textů. Údaje můžete přepsat a stáhnout hotový obrázek voucheru.</p>
   <div class="card">
-   <label>Číslo voucheru</label>
-   <input id="voucherCode" type="text" value="HP-V-8F3K2A" oninput="updateVoucherPreview()">
-   <label style="display:block;margin-top:10px">Varianta</label>
-   <select id="voucherVariant" onchange="updateVoucherPreview()" style="width:100%;border:1px solid rgba(64,35,10,.25);border-radius:15px;padding:14px;background:#fffaf0;color:var(--ink)">
-    <option>Delší varianta</option>
-    <option>Krátká varianta</option>
+   <label>Typ poukazu</label>
+   <select id="voucherType" onchange="updateVoucherToolFields()" style="width:100%;border:1px solid rgba(64,35,10,.25);border-radius:15px;padding:14px;background:#fffaf0;color:var(--ink)">
+    <option value="game">Poukaz na celou hru</option>
+    <option value="financial">Poukaz na finanční částku</option>
    </select>
+   <label style="display:block;margin-top:10px">Číslo voucheru</label>
+   <input id="voucherCode" type="text" value="HP-V-8F3K2A" oninput="updateVoucherPreview()">
+   <div id="voucherGameFields"><label style="display:block;margin-top:10px">Varianta</label><select id="voucherVariant" onchange="updateVoucherPreview()" style="width:100%;border:1px solid rgba(64,35,10,.25);border-radius:15px;padding:14px;background:#fffaf0;color:var(--ink)"><option>Delší varianta</option><option>Krátká varianta</option></select></div>
+   <div id="voucherFinancialFields" hidden><label style="display:block;margin-top:10px">Hodnota</label><select id="voucherAmount" onchange="updateVoucherPreview()" style="width:100%;border:1px solid rgba(64,35,10,.25);border-radius:15px;padding:14px;background:#fffaf0;color:var(--ink)"><option>500 Kč</option><option>750 Kč</option><option>1 000 Kč</option></select></div>
    <label style="display:block;margin-top:10px">Platnost do</label>
    <input id="voucherValidUntil" type="text" value="${escapeHtml(validUntil)}" oninput="updateVoucherPreview()">
   </div>
@@ -1465,6 +1517,14 @@ function openVoucherTool(){
    <button class="btn" onclick="downloadVoucher()">Stáhnout voucher</button>
    <button class="btn ghost" onclick="openAdminPanel()">Zpět do adminu</button>
   </div>`, false);
+}
+function updateVoucherToolFields(){
+ const financial=$('#voucherType')?.value==='financial';
+ const gameFields=$('#voucherGameFields');
+ const financialFields=$('#voucherFinancialFields');
+ if(gameFields) gameFields.hidden=financial;
+ if(financialFields) financialFields.hidden=!financial;
+ updateVoucherPreview();
 }
 function updateVoucherPreview(){
  const target=$('#voucherPreview');
@@ -1475,16 +1535,17 @@ function voucherFileName(data){
  return `darkovy-voucher-${code}.png`;
 }
 async function createVoucherBlob(data=voucherFormData()){
+ const config=voucherConfig(data.type);
  const canvas=document.createElement('canvas');
- canvas.width=VOUCHER_TEMPLATE_SIZE.width;
- canvas.height=VOUCHER_TEMPLATE_SIZE.height;
+ canvas.width=config.size.width;
+ canvas.height=config.size.height;
  const ctx=canvas.getContext('2d');
- const bg=await loadImage(VOUCHER_TEMPLATE_SRC);
+ const bg=await loadImage(config.src);
  ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
  ctx.fillStyle='#2b1608';
  ctx.textBaseline='middle';
  const draw=(name, text)=>{
-  const f=VOUCHER_FIELDS[name];
+  const f=config.fields[name];
   const size=fitCanvasFont(ctx, 700, f.font, 12, text, f.w);
   ctx.font=`700 ${size}px Georgia, "Times New Roman", serif`;
   ctx.textAlign=f.align || 'center';
@@ -1492,7 +1553,8 @@ async function createVoucherBlob(data=voucherFormData()){
   ctx.fillText(String(text || ''), x, f.y + f.h / 2);
  };
  draw('code', data.code);
- draw('variant', voucherVariantDisplayText(data.variant));
+ if(data.type==='financial') draw('amount', data.amount);
+ else draw('variant', voucherVariantDisplayText(data.variant));
  draw('validUntil', data.validUntil);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('Voucher export failed')), 'image/png'));
 }

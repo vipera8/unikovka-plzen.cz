@@ -181,22 +181,22 @@ info@unikovka-plzen.cz
     <h2>2. Dárkový poukaz</h2>
     <div class="box">
       <h3>Co vyplní zákazník na webu</h3>
-      <p>Jméno objednatele, e-mail, telefon, varianta hry, počet hráčů a poznámka.</p>
+      <p>Nejprve typ poukazu. U poukazu na celou hru zákazník vyplní variantu a počet hráčů. U finančního poukazu vybere hodnotu 500, 750 nebo 1 000 Kč. Jméno objednatele, e-mail, telefon a poznámka jsou společné.</p>
       <p><b>Automaticky zákazníkovi přijde:</b> e-mail s platebními údaji. Stav v <code>Leads</code> bude <code>čeká na platbu</code>.</p>
     </div>
     <h3>Tvůj postup v Google Sheets a administraci</h3>
     <ol>
       <li>V <code>Leads</code> zkontroluj typ <code>poukaz</code>, částku <code>amountKc</code> a údaje objednatele.</li>
       <li>Po přijetí platby změň <code>status</code> na <code>zaplaceno</code>.</li>
-      <li>Systém doplní <code>voucherCode</code>, <code>voucherValidUntil</code> a <code>accessCode</code> a přidá řádek do <code>Vouchers</code>.</li>
+      <li>Systém doplní <code>voucherCode</code> a <code>voucherValidUntil</code> a přidá řádek do <code>Vouchers</code>. U poukazu na celou hru vytvoří také <code>accessCode</code>; u finančního poukazu zůstane přístupový kód prázdný.</li>
       <li>Zákazníkovi odejde automatický e-mail, že platba byla přijata a poukaz připravíš.</li>
-      <li>V admin části hry vytvoř/stáhni voucher s číslem voucheru, variantou a platností.</li>
+      <li>V admin části hry vyber správný typ a vytvoř/stáhni voucher. Poukaz na celou hru obsahuje variantu a platnost, finanční poukaz hodnotu a platnost.</li>
       <li>Poukaz pošli ručně jako přílohu z info@unikovka-plzen.cz.</li>
       <li>Po odeslání poukazu změň <code>status</code> na <code>odesláno</code>.</li>
     </ol>
     <div class="box note">
       <h3>Důležité</h3>
-      <p>Číslo voucheru není přístupový kód do hry. Přístupový kód se uloží do tabulky pro tebe, ale na samotný poukaz ho nepiš.</p>
+      <p>Číslo voucheru není přístupový kód do hry. U poukazu na celou hru se přístupový kód uloží do tabulky pro tebe, ale na samotný poukaz ho nepiš. U finančního poukazu se při nákupu žádný přístupový kód nevytváří.</p>
     </div>
     <h3>Ruční šablona: odeslání hotového voucheru</h3>
     <pre>Předmět: Dárkový poukaz Grollova zlatá stopa
